@@ -1,14 +1,14 @@
 # Architecture
 
-This document describes the structure and design of this dotfiles repository.
+This document describes the structure and design of this dotfiles repository for anyone changing it.
 
 ## Overview
 
-This repository manages personal development-environment configuration as code. The current scope is a [Neovim](https://neovim.io/) configuration, the VS Code user settings, a pandoc user data directory, a Windows PowerShell 7 profile and the macOS zsh startup files, plus cross-platform setup scripts that link them into place.
+This repository manages personal development-environment configuration as code. The current scope is a [Neovim](https://neovim.io/) configuration, the VS Code user settings, a pandoc user data directory, a Windows PowerShell 7 profile and the macOS zsh startup files, plus cross-platform setup scripts that link them into place. This page describes how those pieces are built and why; the installation procedure is in [installation.md](installation.md), the key map in [keymaps.md](keymaps.md), and the release history in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Repository Layout
 
-```
+```text
 ├── .config/                  Config home, mirrored from this repository
 │   ├── powershell/           PowerShell 7 profile, linked into Documents\PowerShell
 │   ├── zsh/                  zsh startup files (linked into $HOME on macOS)
@@ -54,9 +54,12 @@ This repository manages personal development-environment configuration as code. 
 │   ├── setup.ps1         Windows: links .config/nvim, the pwsh profile and the skills
 │   └── setup.sh          macOS/Linux: links .config/nvim, the skills and the zsh files
 ├── docs/                 Project documentation
-│   ├── ARCHITECTURE.md   This file
-│   └── CHANGELOG.md      Release history (Keep a Changelog format)
-├── README.md             Entry point: requirements, installation, mappings
+│   ├── README.md         Documentation map
+│   ├── installation.md   Installation, setup-script flags and uninstall
+│   ├── keymaps.md        Key-mapping reference
+│   └── architecture.md   This file
+├── README.md             Entry point: overview, requirements, documentation map
+├── CHANGELOG.md          Release history (Keep a Changelog format)
 ├── .editorconfig         Editor style: LF, UTF-8, 4-space indentation
 ├── .gitattributes        Enforces LF checkout so POSIX scripts work everywhere
 ├── .gitignore            Ignores *-lock.json, temp/ and OS metadata files
@@ -77,7 +80,12 @@ Because every plugin lives in the central table, **adding a plugin is adding one
 
 ### Plugin Management
 
-Plugins are installed and updated by `vim.pack` (Neovim 0.12+): sources land in `stdpath("data")/site/pack/core/opt`, the lockfile is `nvim-pack-lock.json` next to `init.lua` and is git-ignored, so every machine pins its own plugin revisions, updates run through `:VellumUpdate` (or `vim.pack.update()`), and `:VellumProfile` lists every section with its state.
+Plugins are installed and updated by `vim.pack` (Neovim 0.12+): sources land in `stdpath("data")/site/pack/core/opt`, and the lockfile is `nvim-pack-lock.json` next to `init.lua` and is git-ignored, so every machine pins its own plugin revisions.
+
+| Command | Action |
+| --- | --- |
+| `:VellumProfile` | List every plugin with its state (`loaded`, `not loaded`, `disabled`) |
+| `:VellumUpdate` | Update all plugins with `vim.pack.update()` and pull the repository |
 
 `plugins/config.lua` is the single source of truth: keyed by a logical name that is also the name used by dependencies and by `:VellumProfile`, each section starts with the GitHub repository and supports:
 
@@ -105,6 +113,7 @@ Neovide opened from Finder/Dock (or any launcher that does not read `.zshrc`) in
 
 - Per-server settings live in `.config/nvim/lua/lsp/lsp.lua` as the `Vellum.lsp` table, keyed by the lspconfig server name; the `formatter`, `setup` and `managed_by_plugin` fields are what the rest of the LSP wiring reads.
 - `lua/lsp/plugins.lua` adds the mason section and the language-plugin sections (flutter-tools, rustaceanvim and typst-preview, each gated on the `enabled` flag of its `Vellum.lsp` entry) to `Vellum.plugins`, and holds the global diagnostic appearance (`vim.diagnostic.config`). The mason setup installs every `enabled` server together with its `formatter` packages on first start — a name-alias table maps the entries whose mason package name differs from the none-ls spelling (`tex_fmt` → `tex-fmt`) — merges blink.cmp's LSP capabilities into each server's `vim.lsp.config()` call and enables the matching servers per filetype. `lua/lsp/format.lua` builds the none-ls sources from each server's `formatter` field, so `<leader>lf` formats through that one source.
+- The enabled entries are `lua-language-server`, `pyright` and `texlab`, with StyLua, ruff and tex-fmt as their formatters — mason installs all six on first start. The other entries in `lua/lsp/lsp.lua` (clangd, gopls, the HTML/CSS/JSON and TypeScript servers, tinymist and more) stay off until their section gets `enabled = true`.
 
 ### Plugin Set
 
@@ -173,13 +182,15 @@ The same configuration runs unchanged inside the vscode-neovim extension, which 
 
 What changes under `vim.g.vscode`:
 
-- Sections without `vscode = true` stay disabled: the whole LSP and completion stack (mason, mason-lspconfig, mason-tool-installer, none-ls, blink, lspsaga), nvim-lspconfig and every rendering plugin that VS Code already provides (lualine, indent-blankline, nvim-tree, gitsigns, telescope). VS Code serves the language features and the UI, so nothing is lost.
+- Sections without `vscode = true` stay disabled: the whole LSP and completion stack (mason, mason-lspconfig, none-ls, blink, lspsaga), nvim-lspconfig and every rendering plugin that VS Code already provides (lualine, indent-blankline, nvim-tree, gitsigns, telescope). VS Code serves the language features and the UI, so nothing is lost.
 - `core/basic.lua` leaves out the options the extension forces or synchronizes (`wrap`, `cursorline`, `colorcolumn`, `signcolumn`, `winborder`, `termguicolors`, `number`/`relativenumber`), and `core/shell.lua` is not called at all.
 - `core/vscode.lua` routes the clipboard through `vim.g.vscode_clipboard` and rebinds the `<leader>l*` and `<leader>uf` mappings to the equivalent VS Code commands, so the keys that the disabled plugins would have owned keep working.
 
 Nothing in the repository has to differ for VS Code: the behaviour is derived from `vim.g.vscode` alone.
 
 ## Setup Scripts
+
+The user-facing installation procedure — the commands, the platform link matrix, the setup-script flags and the uninstall steps — is in [installation.md](installation.md); this section describes how the scripts implement it.
 
 The setup scripts make the in-repo configuration visible where the tools read it — Neovim's config path, the VS Code user settings directory, pandoc's user data directory, PowerShell's per-user configuration directory (on Windows), the skill directories of the agent CLIs and, on macOS, the zsh startup files — so everything is edited in one place and tracked in Git:
 
@@ -202,6 +213,10 @@ Both scripts check the environment before linking and are safe to re-run: when t
 ### `code-style`
 
 Per-language code style rules for Python, Lua, PowerShell, Bash, Markdown, and TeX: one self-contained file per language, with `assets/language-template.md` as the starting point for adding another. The Markdown file owns the unwrapped-prose and heading rules; the TeX file owns the math delimiters, the differential and section titles.
+
+### `documentation`
+
+Sizes a repository's documentation to its complexity — four tiers from a single README to a versioned docs site — and records the resulting set as a contract in the project's agent instructions (`AGENTS.md` or `CLAUDE.md`), or in the README's Documentation section when the project has none. The skill routes each page type (README, architecture, ADR, how-to, reference, tutorial, explanation, changelog, runbook, migration guide) to an outline in `references/doc-types.md`, ships `assets/docs-index.md` and `assets/adr.md` as scaffolds, and defines when a page is added, split, folded or deleted as the tier changes. Accepted ADRs keep their body immutable and only their status and supersession links change; agent instructions are edited only after the exact diff is confirmed. In a delegated commit pass the skill returns an edit plan, and the commit workflow executes it once. This repository records its own Tier 2 set in [AGENTS.md](../AGENTS.md#documentation), and [docs/README.md](README.md) maps the pages.
 
 ### `mineru`
 
@@ -246,4 +261,4 @@ The split follows when zsh sources each file:
 - **Editor style** (`.editorconfig`): LF line endings, UTF-8, final newline, 4-space indentation. `.gitattributes` enforces LF on checkout so `scripts/setup.sh` also works from a Windows clone.
 - **Lockfile**: `.config/nvim/nvim-pack-lock.json` pins the plugin revisions per machine; it is git-ignored (`*-lock.json`), so reproducing an exact plugin set on another machine means copying the file over by hand. `vim.pack.update()` moves it forward.
 - **Temporary files** belong in `temp/` at the repository root (git-ignored).
-- **History** is recorded in [CHANGELOG.md](CHANGELOG.md) following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+- **History** is recorded in [CHANGELOG.md](../CHANGELOG.md) following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
