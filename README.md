@@ -4,9 +4,10 @@ Personal development-environment configuration as code: a [Neovim](https://neovi
 
 ## Requirements
 
-- **Neovim 0.12 or newer** — the configuration is built on `vim.pack`, relies on `vim.lsp.config` auto-discovery and uses the `main` branch of nvim-treesitter; the setup scripts warn when the version is older.
+- **Neovim 0.12 or newer** — the configuration is built on [vellum.nvim](https://github.com/vellum-nvim/vellum.nvim), which uses `vim.pack`, relies on `vim.lsp.config` auto-discovery and uses the `main` branch of nvim-treesitter; the setup scripts warn when the version is older.
+- **vellum.nvim** — the configuration is a thin consumer of the local Vellum distribution. Clone it to `~/Projects/vellum.nvim` or point `VELLUM_SOURCE` at the checkout before the first start; `init.lua` stops with an error when neither exists. The [installation guide](docs/installation.md#vellum-checkout) has the commands.
 - **Git** — `vim.pack` clones plugins into `stdpath("data")` on first start.
-- **Build tools** — a C compiler and `cmake` (telescope-fzf-native), `cargo` (blink.cmp's fuzzy matcher), `node` and `npm` (markdown-preview and most mason packages), the `tree-sitter` CLI (parser compilation; on Windows that means MSVC's `cl.exe` in `PATH`), `python3` and `gzip` or `7z` (mason packages). `rg` and `fd` keep telescope's grep and file pickers fast; `tokei` enables `:VellumTokei`, `dsh-tui` backs the `<leader>sd` session, and `lazygit` backs `<leader>gg`. `:checkhealth core` reports what is missing.
+- **Build tools** — recommended: a C compiler and `cmake` (telescope-fzf-native), `cargo` (blink.cmp's fuzzy matcher), `node` and `npm` (most Mason packages), the `tree-sitter` CLI (parser compilation; on Windows that means MSVC's `cl.exe` in `PATH`), `python3`, and `gzip` or `7z` (Mason packages). `rg` and `fd` keep telescope's grep and file pickers fast; `tokei` enables `:VellumTokei`, `dsh-tui` backs the `<leader>sd` session, and `lazygit` backs `<leader>gg`. `:checkhealth vellum` reports what is missing, and `:checkhealth config` checks the personal IME tooling.
 - Optional: a Nerd Font (`JetBrainsMono Nerd Font Mono` is the configured GUI font), [Neovide](https://neovide.dev), and `pwsh` — on Windows Neovim uses it as `shell`.
 - Optional: **VS Code** with the [vscode-neovim](https://marketplace.visualstudio.com/items?itemName=asvetliakov.vscode-neovim) extension — the same configuration detects it and trims itself down, see [VS Code (vscode-neovim)](#vs-code-vscode-neovim).
 - Optional: **PowerShell 7** on Windows — `scripts/setup.ps1` links the profile in `.config/powershell/` into the per-user configuration directory that `pwsh` reads.
@@ -16,11 +17,11 @@ Personal development-environment configuration as code: a [Neovim](https://neovi
 
 ## Installation
 
-Run `scripts/setup.sh` on macOS/Linux or `scripts/setup.ps1` on Windows; both link the tracked configuration into the platform's locations, check the environment first and are safe to re-run. The [installation guide](docs/installation.md) covers the clone commands, the link matrix, the setup-script flags, the zsh startup files and the uninstall steps.
+Run `scripts/setup.sh` on macOS/Linux or `scripts/setup.ps1` on Windows; both link the tracked configuration into the platform's locations, check the environment first and are safe to re-run. The Neovim configuration additionally needs the `vellum.nvim` checkout described above. The [installation guide](docs/installation.md) covers the clone commands, the link matrix, the setup-script flags, the zsh startup files and the uninstall steps.
 
 ## Key mappings
 
-The [key-mapping reference](docs/keymaps.md) lists the mappings for editing, buffers, LSP, git, notes, terminals and Neovide.
+The [key-mapping reference](docs/keymaps.md) lists the Vellum-owned mappings and this repository's personal additions for editing, buffers, LSP, git, notes, terminals and Neovide.
 
 ## VS Code (vscode-neovim)
 
@@ -28,12 +29,12 @@ Install the [vscode-neovim](https://marketplace.visualstudio.com/items?itemName=
 
 In that environment the configuration trims itself down, because VS Code already provides the corresponding features:
 
-- the plugin loader only loads the sections marked `vscode = true` in `lua/plugins/config.lua` — currently `grug-far`, `hop`, `nvim-surround` and `nvim-autopairs`; add the flag to any other section (telescope, say) to use it inside VS Code too;
+- Vellum's plugin loader only loads the sections marked `vscode = true` — currently `grug-far`, `hop`, `surround` and `autopairs` — so the personal Obsidian, LuaSnip and code-runner sections stay off; set the flag on another Vellum section to use it inside VS Code too;
 - the LSP and completion stack (`mason`, `none-ls`, `blink.cmp`, `lspsaga`, `nvim-lspconfig`) stays off, and no Neovim LSP client is started;
 - no rendering plugin fights the VS Code UI (`lualine`, `indent-blankline`, `nvim-tree`, `gitsigns` and friends are all off);
 - the clipboard goes through the VS Code API, and the login-shell environment import is skipped.
 
-`lua/core/vscode.lua` rebinds the keys those disabled plugins would have owned to the equivalent VS Code commands, so the muscle memory carries over: formatting, rename, code actions, definition/hover/references, the diagnostics panel, quick open, find in files, the theme picker, the sidebar and terminal toggles, the SCM view, git-hunk navigation and staging, and folding all stay on the keys you already know.
+Vellum's `core/vscode` module rebinds the keys those disabled plugins would have owned to the equivalent VS Code commands, so the muscle memory carries over: formatting, rename, code actions, definition/hover/references, the diagnostics panel, quick open, find in files, the theme picker, the sidebar and terminal toggles, the SCM view, git-hunk navigation and staging, and folding all stay on the keys you already know.
 
 ## Documentation
 
@@ -42,7 +43,7 @@ In that environment the configuration trims itself down, because VS Code already
 
 ## Acknowledgements
 
-- The central plugin table and its loader are adapted from [IceNvim](https://github.com/Shaobin-Jiang/IceNvim).
+- The Neovim configuration builds on [vellum.nvim](https://github.com/vellum-nvim/vellum.nvim), whose editor core and plugin loader are adapted from [IceNvim](https://github.com/Shaobin-Jiang/IceNvim).
 
 ## License
 

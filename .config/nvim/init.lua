@@ -1,50 +1,25 @@
-Vellum = {}
-
-require("core.init")
-require("plugins.init")
-
-local utils = require("core.utils")
-
-if utils.is_vscode then
-    require("core.vscode")
+local config_root = vim.fs.dirname(debug.getinfo(1, "S").source:sub(2))
+if config_root ~= "" then
+    vim.opt.rtp:prepend(config_root)
 end
 
-utils.group_map(Vellum.keymap)
-
-for filetype, config in pairs(Vellum.ft) do
-    if filetype ~= "set" then
-        require("core.utils").ft(filetype, config)
-    end
+local source = vim.env.VELLUM_SOURCE or vim.fn.expand("~/Projects/vellum.nvim")
+if vim.fn.isdirectory(source) == 0 then
+    error("[dotfiles] vellum.nvim not found at " .. source .. " (clone it there or set VELLUM_SOURCE)")
 end
+vim.opt.rtp:prepend(source)
 
-if not utils.noplugin then
-    require("plugins.pack")
+local extra = require("config.extra")
+local plugins = require("plugins")
 
-    local pattern = "VellumAfter transparent"
-    if utils.is_vscode or Vellum.plugins["transparent"].enabled == false then
-        pattern = "VeryLazy"
-    end
-    vim.api.nvim_create_autocmd("User", {
-        once = true,
-        pattern = pattern,
-        callback = function()
-            if utils.is_vscode then
-                vim.api.nvim_exec_autocmds("User", { pattern = "VellumAfter colorscheme" })
-                return
-            end
-
-            if not Vellum.colorscheme then
-                Vellum.colorscheme = "tokyonight"
-                local colorscheme_cache = vim.fs.joinpath(vim.fn.stdpath("data"), "colorscheme")
-                if vim.uv.fs_stat(colorscheme_cache) then
-                    local colorscheme_cache_file = io.open(colorscheme_cache, "r")
-                    ---@diagnostic disable: need-check-nil
-                    Vellum.colorscheme = colorscheme_cache_file:read("*a")
-                    colorscheme_cache_file:close()
-                end
-            end
-
-            require("plugins.utils").colorscheme(Vellum.colorscheme, false)
-        end,
-    })
-end
+require("vellum").setup({
+    preset = "balanced",
+    startup_dir = "~/Projects",
+    extras = extra.extras,
+    keymaps = require("config.keymaps"),
+    groups = { o = "+obsidian", r = "+run" },
+    plugins = plugins.sections,
+    plugin_overrides = plugins.overrides,
+    lsp = extra.lsp,
+    hooks = require("config.hooks"),
+})

@@ -2,7 +2,7 @@
 
 This page explains how to install, re-run and uninstall the configuration with the setup scripts, for anyone setting up a machine from this repository. The [README](../README.md#requirements) lists the requirements.
 
-The setup scripts link `.config/nvim` to Neovim's config location, the `.config/vscode` settings files to VS Code's user directory, `.config/pandoc` to pandoc's user data directory, the zsh startup files to `~/.zshrc` and `~/.zprofile` (macOS) and, on Windows, the PowerShell 7 profile to the directory `pwsh` reads it from, checking the environment first. They are safe to re-run.
+The setup scripts link `.config/nvim` to Neovim's config location, the `.config/vscode` settings files to VS Code's user directory, `.config/pandoc` to pandoc's user data directory, the zsh startup files to `~/.zshrc` and `~/.zprofile` (macOS) and, on Windows, the PowerShell 7 profile to the directory `pwsh` reads it from, checking the environment first. They are safe to re-run. The Neovim configuration itself is a thin consumer of the local `vellum.nvim` distribution, so it also needs a `vellum.nvim` checkout; the scripts do not create or link one.
 
 ```sh
 git clone https://github.com/ChenXu-Huang/dotfiles.git
@@ -15,6 +15,22 @@ git clone https://github.com/ChenXu-Huang/dotfiles.git
 cd dotfiles
 .\scripts\setup.ps1
 ```
+
+## Vellum checkout
+
+`.config/nvim/init.lua` prepends a `vellum.nvim` checkout to the runtime path before calling `require("vellum").setup()`. It resolves the checkout from `VELLUM_SOURCE` and falls back to `~/Projects/vellum.nvim`; when it finds neither, it stops with an error that names the missing path. Clone it once per machine:
+
+```sh
+mkdir -p ~/Projects
+git clone https://github.com/vellum-nvim/vellum.nvim.git ~/Projects/vellum.nvim
+```
+
+```powershell
+New-Item -ItemType Directory -Force $HOME\Projects | Out-Null
+git clone https://github.com/vellum-nvim/vellum.nvim.git $HOME\Projects\vellum.nvim
+```
+
+The checkout is not managed by `vim.pack`: update it with `git pull` in that directory and restart Neovim. `:VellumUpdate` updates Vellum only when it was installed by `vim.pack`, so it leaves a local checkout alone. To keep the checkout elsewhere, export `VELLUM_SOURCE` with its path in the environment Neovim starts from.
 
 Each script links the repository's sources into that platform's locations:
 
@@ -42,7 +58,7 @@ Both scripts also:
 
 The scripts print each link they create, and a re-run reports a correct link as `Skipped: <target> already points to <source>`.
 
-The first Neovim start installs the plugins with `vim.pack`, which needs network access. On macOS the same script also links the two zsh startup files; [Zsh configuration](architecture.md#zsh-configuration) describes the split between the login and interactive shells and what each file does. After installing, see the [key-mapping reference](keymaps.md) for what to press.
+With the Vellum checkout in place, the first Neovim start installs the plugin set with `vim.pack`, which needs network access. On macOS the same script also links the two zsh startup files; [Zsh configuration](architecture.md#zsh-configuration) describes the split between the login and interactive shells and what each file does. After installing, see the [key-mapping reference](keymaps.md) for what to press.
 
 ## Uninstall
 
@@ -67,4 +83,4 @@ Remove-Item "$docs\PowerShell\Microsoft.PowerShell_profile.ps1" -Force
 Remove-Item "$docs\PowerShell\powershell.config.json" -Force
 ```
 
-They remove the links, junctions and hard links only — the repository keeps its files, and `Documents\PowerShell` itself stays in place. Plugins and the shell-path cache live outside it, in `stdpath("data")` and `stdpath("cache")`, so remove those directories as well for a clean slate.
+They remove the links, junctions and hard links only — the repository keeps its files, and `Documents\PowerShell` itself stays in place. Plugins and the shell-path cache live outside it, in `stdpath("data")` and `stdpath("cache")`, so remove those directories as well for a clean slate. The `vellum.nvim` checkout is a separate clone and is not removed by the scripts either.
