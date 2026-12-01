@@ -6,7 +6,7 @@ Guidance for AI coding agents working in this repository.
 
 This is a personal dotfiles repository. Its main contents are:
 
-- `.config/nvim/` — a Neovim configuration on `vim.pack` with a central plugin table.
+- `.config/nvim/` — a thin Neovim configuration built on the local `vellum.nvim` distribution.
 - `scripts/` — cross-platform setup scripts that link `.config/nvim/` into Neovim's config location.
 - `docs/` — project documentation.
 - `README.md` — the user-facing entry point: requirements and links into `docs/`.
@@ -23,7 +23,7 @@ The documentation set is **Tier 2**; the `documentation` skill defines the tier 
 
 - **Tier**: 2 — `README.md`, `docs/README.md`, `docs/installation.md`, `docs/keymaps.md`, `docs/architecture.md`, `CHANGELOG.md`.
 - **Additions**: none.
-- **Omitted**: `CONTRIBUTING.md` (solo project, no outside contribution process); ADRs (the load-bearing decisions — `vim.pack` with the central plugin table, the built-in terminal, telescope over bufferline — are explained in [docs/architecture.md](docs/architecture.md) and the changelog, so a separate record would duplicate them); tutorials and a separate explanation page (the README, the installation page and the architecture page cover the first-run path and the concepts); a separate command and flag reference (the installation and architecture pages own the commands they document); troubleshooting (no recurring failure is documented, and the installation page covers the setup conflicts a reader can hit).
+- **Omitted**: `CONTRIBUTING.md` (solo project, no outside contribution process); ADRs (the load-bearing decisions — the `vellum.nvim` dependency, `vim.pack`, the built-in terminal, telescope over bufferline — are explained in [docs/architecture.md](docs/architecture.md) and the changelog, so a separate record would duplicate them); tutorials and a separate explanation page (the README, the installation page and the architecture page cover the first-run path and the concepts); a separate command and flag reference (the installation and architecture pages own the commands they document); troubleshooting (no recurring failure is documented, and the installation page covers the setup conflicts a reader can hit).
 
 The pages have one owner each:
 
@@ -38,7 +38,7 @@ The documentation pages are written when the commit is prepared, not after a cha
 ## Code Style
 
 - Follow `.editorconfig`: LF line endings, UTF-8, final newline, 4-space indentation.
-- Neovim plugins live in the central table at `.config/nvim/lua/plugins/config.lua`, which `pack.lua` turns into `vim.pack` specs; core editor behavior goes in `.config/nvim/lua/core/`.
+- Neovim plugins are personal sections under `.config/nvim/lua/plugins/`, registered in `lua/plugins/init.lua`; personal editor behavior goes in `.config/nvim/lua/config/` and is wired through `require("vellum").setup()` in `init.lua`.
 - Do not add comments to code: let the code explain itself. Write a comment only when the user asks for one.
 - `.config/nvim/nvim-pack-lock.json` is git-ignored (`*-lock.json`); `vim.pack` regenerates it locally on plugin changes, so never stage or commit it.
 
