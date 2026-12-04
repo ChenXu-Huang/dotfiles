@@ -5,7 +5,7 @@ Personal development-environment configuration as code: a [Neovim](https://neovi
 ## Requirements
 
 - **Neovim 0.12 or newer** — the configuration is built on [vellum.nvim](https://github.com/vellum-nvim/vellum.nvim), which uses `vim.pack`, relies on `vim.lsp.config` auto-discovery and uses the `main` branch of nvim-treesitter; the setup scripts warn when the version is older.
-- **vellum.nvim** — the configuration is a thin consumer of the local Vellum distribution. Clone it to `~/Projects/vellum.nvim` or point `VELLUM_SOURCE` at the checkout before the first start; `init.lua` stops with an error when neither exists. The [installation guide](docs/installation.md#vellum-checkout) has the commands.
+- **vellum.nvim** — the configuration is a thin consumer of Vellum. `init.lua` uses a local checkout when one exists at the path in `VELLUM_SOURCE` or at `~/Projects/vellum.nvim`, and otherwise installs it with `vim.pack` on the first start, following the `0.1` release range. The [installation guide](docs/installation.md#vellum-source) covers both sources.
 - **Git** — `vim.pack` clones plugins into `stdpath("data")` on first start.
 - **Build tools** — recommended: a C compiler and `cmake` (telescope-fzf-native), `cargo` (blink.cmp's fuzzy matcher), `node` and `npm` (most Mason packages), the `tree-sitter` CLI (parser compilation; on Windows that means MSVC's `cl.exe` in `PATH`), `python3`, and `gzip` or `7z` (Mason packages). `rg` and `fd` keep telescope's grep and file pickers fast; `tokei` enables `:VellumTokei`, `dsh-tui` backs the `<leader>sd` session, and `lazygit` backs `<leader>gg`. `:checkhealth vellum` reports what is missing, and `:checkhealth config` checks the personal IME tooling.
 - Optional: a Nerd Font (`JetBrainsMono Nerd Font Mono` is the configured GUI font), [Neovide](https://neovide.dev), and `pwsh` — on Windows Neovim uses it as `shell`.
@@ -17,7 +17,7 @@ Personal development-environment configuration as code: a [Neovim](https://neovi
 
 ## Installation
 
-Run `scripts/setup.sh` on macOS/Linux or `scripts/setup.ps1` on Windows; both link the tracked configuration into the platform's locations, check the environment first and are safe to re-run. The Neovim configuration additionally needs the `vellum.nvim` checkout described above. The [installation guide](docs/installation.md) covers the clone commands, the link matrix, the setup-script flags, the zsh startup files and the uninstall steps.
+Run `scripts/setup.sh` on macOS/Linux or `scripts/setup.ps1` on Windows; both link the tracked configuration into the platform's locations, check the environment first and are safe to re-run. The Neovim configuration uses `vellum.nvim`, which `init.lua` takes from a local checkout or installs with `vim.pack` on the first start. The [installation guide](docs/installation.md) covers the Vellum sources, the link matrix, the setup-script flags, the zsh startup files and the uninstall steps.
 
 ## Key mappings
 

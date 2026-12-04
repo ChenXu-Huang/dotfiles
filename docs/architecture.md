@@ -4,7 +4,7 @@ This document describes the structure and design of this dotfiles repository for
 
 ## Overview
 
-This repository manages personal development-environment configuration as code. The current scope is a [Neovim](https://neovim.io/) configuration, the VS Code user settings, a pandoc user data directory, a Windows PowerShell 7 profile and the macOS zsh startup files, plus cross-platform setup scripts that link them into place. The Neovim configuration is a thin consumer of the local [vellum.nvim](https://github.com/vellum-nvim/vellum.nvim) checkout, which owns the editor core, the default plugin set and the LSP wiring; this repository keeps the personal options, plugin sections and snippets. This page describes how those pieces are built and why; the installation procedure is in [installation.md](installation.md), the key map in [keymaps.md](keymaps.md), and the release history in [CHANGELOG.md](../CHANGELOG.md).
+This repository manages personal development-environment configuration as code. The current scope is a [Neovim](https://neovim.io/) configuration, the VS Code user settings, a pandoc user data directory, a Windows PowerShell 7 profile and the macOS zsh startup files, plus cross-platform setup scripts that link them into place. The Neovim configuration is a thin consumer of [vellum.nvim](https://github.com/vellum-nvim/vellum.nvim), which owns the editor core, the default plugin set and the LSP wiring and is loaded from a local checkout or installed with `vim.pack`; this repository keeps the personal options, plugin sections and snippets. This page describes how those pieces are built and why; the installation procedure is in [installation.md](installation.md), the key map in [keymaps.md](keymaps.md), and the release history in [CHANGELOG.md](../CHANGELOG.md).
 
 ## Repository Layout
 
@@ -17,7 +17,7 @@ This repository manages personal development-environment configuration as code. 
 │   ├── vscode/               VS Code user settings (linked into Code/User)
 │   ├── pandoc/               pandoc user data directory (linked over the data dir)
 │   └── nvim/                 Neovim configuration (linked to the Neovim config path)
-│       ├── init.lua          Entry point: resolves vellum.nvim and calls its setup()
+│       ├── init.lua          Entry point: resolves or installs vellum.nvim and calls setup()
 │       ├── nvim-pack-lock.json  Plugin lockfile written by vim.pack (git-ignored)
 │       └── lua/
 │           ├── config/       Personal configuration modules and the health check
@@ -57,7 +57,7 @@ This repository manages personal development-environment configuration as code. 
 
 ### Startup Flow
 
-1. `init.lua` prepends its own directory (the configuration root) to the runtime path, then resolves the `vellum.nvim` checkout: `VELLUM_SOURCE` when it is set, otherwise `~/Projects/vellum.nvim`. It raises an error that names the missing path when neither exists, and prepends the checkout to the runtime path.
+1. `init.lua` prepends its own directory (the configuration root) to the runtime path, then resolves `vellum.nvim`: `VELLUM_SOURCE` when it names a directory, otherwise `~/Projects/vellum.nvim` when that directory exists. A path that resolves is prepended to the runtime path, and a `VELLUM_SOURCE` that is set but is not a directory stops startup with an error that names it. When neither source exists, `init.lua` installs Vellum with `vim.pack.add()` from its GitHub repository on the `0.1` release range — the same bootstrap as vellum-starter — so a fresh machine needs no clone.
 2. `init.lua` loads `lua/config/extra.lua` and the `lua/plugins/init.lua` aggregator and calls `require("vellum").setup()` with `preset = "balanced"`, `startup_dir = "~/Projects"`, the extras, the personal `keymaps`, `groups`, plugin `sections` and `plugin_overrides`, the `lsp` override and the hooks from `lua/config/hooks.lua`.
 3. Vellum's setup merges the extras and the options, builds its plugin table (default sections, extras, personal sections and overrides), runs the `before_core` hook (`config.neovide`, which applies the GUI options under Neovide) and loads its core: the login-shell environment import (skipped under VS Code), editor options, `:Vellum*` commands, the built-in terminal and the small editor behaviors; it then registers the filetype options and key mappings.
 4. Vellum applies its VS Code handling when `vim.g.vscode` is set, merges in the personal keymaps and filetype callbacks, and hands the merged plugin table to its `vim.pack` loader, which registers every lazy trigger before `vim.pack.add()` runs.
@@ -81,7 +81,7 @@ A section is keyed by a logical name and starts with the GitHub repository; `:he
 
 `plugin_overrides` runs after that merge for changes the section fields cannot express: `plugins/dashboard.lua` rewrites the start screen's "Edit user config" entry to open `lua/plugins/init.lua` instead. The loader registers every trigger before `vim.pack.add()` runs, keeps `desc` on lazy keymaps, and provides the `VeryLazy` and `Vellum*` user events the sections use.
 
-`:VellumUpdate` leaves this dotfiles repository alone: the `vellum.nvim` checkout is not managed by `vim.pack`, so update it with `git pull` and restart Neovim.
+`:VellumUpdate` leaves this dotfiles repository alone: a local `vellum.nvim` checkout is not managed by `vim.pack`, so update it with `git pull` and restart Neovim; a Vellum installed by the `vim.pack` fallback is updated together with the managed plugins.
 
 ### Shell Environment
 
@@ -206,6 +206,6 @@ Vellum's `core/shell.lua` fetches the environment with `$SHELL -lic`, so a Neovi
 
 - **Editor style** (`.editorconfig`): LF line endings, UTF-8, final newline, 4-space indentation. `.gitattributes` enforces LF on checkout so `scripts/setup.sh` also works from a Windows clone.
 - **Lockfile**: `.config/nvim/nvim-pack-lock.json` pins the plugin revisions per machine; it is git-ignored (`*-lock.json`), so reproducing an exact plugin set on another machine means copying the file over by hand. `:VellumUpdate` moves it forward.
-- **Vellum checkout**: `.config/nvim` needs a `vellum.nvim` checkout at `~/Projects/vellum.nvim` or the path in `VELLUM_SOURCE`; it is a separate Git repository, updated with `git pull` and never staged into this one.
+- **Vellum checkout**: `.config/nvim` uses a `vellum.nvim` checkout at `~/Projects/vellum.nvim` or the path in `VELLUM_SOURCE` when one exists and otherwise installs Vellum with `vim.pack`; a checkout is a separate Git repository, updated with `git pull` and never staged into this one.
 - **Temporary files** belong in `temp/` at the repository root (git-ignored).
 - **History** is recorded in [CHANGELOG.md](../CHANGELOG.md) following [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
