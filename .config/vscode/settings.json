@@ -37,12 +37,19 @@
     "git.openRepositoryInParentFolders": "never",
     "http.proxyAuthorization": null,
     "http.proxy": "http://127.0.0.1:10808",
-    "extensions.experimental.affinity": {
-        "asvetliakov.vscode-neovim": 1
-    },
     "code-runner.executorMap": {
         "markdown": "cd $dir && pandoc $fileName -o output/$fileNameWithoutExt.pdf --defaults=md2pdf",
         "python": "cd $dir && uv run $fileName"
+    },
+    // neovim config
+    "extensions.experimental.affinity": {
+        "asvetliakov.vscode-neovim": 1
+    },
+    "vscode-neovim.compositeKeys": {
+        "jj": {
+            "command": "vscode-neovim.escape",
+            "args": []
+        }
     },
     // agents config
     "chat.disableAIFeatures": true,

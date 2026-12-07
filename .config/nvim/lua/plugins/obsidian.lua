@@ -155,9 +155,6 @@ M.section = {
     "obsidian-nvim/obsidian.nvim",
     event = "VellumObsidian",
     cmd = "Obsidian",
-    enabled = function()
-        return vim.uv.fs_stat(M.vault_path()) ~= nil
-    end,
     keys = {
         { "<leader>on", "<Cmd>Obsidian new<CR>", desc = "new note", silent = true },
         { "<leader>od", "<Cmd>Obsidian today<CR>", desc = "today's note", silent = true },

@@ -42,7 +42,7 @@ The table covers the common, user-facing mappings; `:help vellum` documents Vell
 | `<leader>uc` / `<leader>ut` | View configuration / todo list |
 | `<leader>qn` / `<leader>qp` / `<leader>qo` / `<leader>qc` | Quickfix next / prev / open / close |
 | `<C-z>` | Undo, in normal, visual and insert mode |
-| `jj` | Leave insert mode (better-escape.nvim) |
+| `jj` | Leave insert mode (better-escape.nvim in Neovim; `vscode-neovim.escape` through `vscode-neovim.compositeKeys` in VS Code) |
 | `<F11>` / `<C-=>` / `<C-->` | Neovide: fullscreen, zoom in, zoom out |
 
 ## Personal additions
@@ -57,4 +57,4 @@ The table covers the common, user-facing mappings; `:help vellum` documents Vell
 
 Inside the file tree `g?` lists its own mappings; Vellum remaps a few of them — `<CR>` opens media and office files with the system, `V`/`H` open vertical/horizontal splits, `.` toggles hidden files and `<F5>` reloads — and git integration is turned off. A terminal opens in insert mode, `<Esc>` or `<M-s>` leaves terminal mode, `<M-S>` toggles it, and a count picks another terminal: `2<leader>st` toggles terminal 2. `<leader>gg` runs `lazygit` in a 90%-size float rooted at the repository. `:VellumTerm` does the same from the command line — `:VellumTerm 3 direction=vertical size=50`, `:VellumTerm dsh`.
 
-The terminal these keys drive is described in [architecture](architecture.md#terminal); inside VS Code the disabled plugins' keys are rebound to the equivalent commands, as the [README](../README.md#vs-code-vscode-neovim) explains.
+The terminal these keys drive is described in [architecture](architecture.md#terminal); inside VS Code the profile maps the LSP, git, terminal, file and theme actions to the equivalent VS Code commands, while the personal `<leader>sd`, Obsidian and code-runner mappings stay on the Neovim route. The [README](../README.md#vs-code-vscode-neovim) covers the profile split.

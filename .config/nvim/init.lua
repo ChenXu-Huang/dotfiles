@@ -25,17 +25,25 @@ else
     })
 end
 
-local extra = require("config.extra")
-local plugins = require("plugins")
+if vim.g.vscode ~= nil then
+    require("vellum.vscode").setup({
+        plugins = {
+            luasnip = require("plugins.luasnip"),
+        },
+    })
+else
+    local extra = require("config.extra")
+    local plugins = require("plugins")
 
-require("vellum").setup({
-    preset = "balanced",
-    startup_dir = "~/Projects",
-    extras = extra.extras,
-    keymaps = require("config.keymaps"),
-    groups = { o = "+obsidian", r = "+run" },
-    plugins = plugins.sections,
-    plugin_overrides = plugins.overrides,
-    lsp = extra.lsp,
-    hooks = require("config.hooks"),
-})
+    require("vellum").setup({
+        preset = "balanced",
+        startup_dir = "~/Projects",
+        extras = extra.extras,
+        keymaps = require("config.keymaps"),
+        groups = { o = "+obsidian", r = "+run" },
+        plugins = plugins.sections,
+        plugin_overrides = plugins.overrides,
+        lsp = extra.lsp,
+        hooks = require("config.hooks"),
+    })
+end

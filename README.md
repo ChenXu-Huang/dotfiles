@@ -9,7 +9,7 @@ Personal development-environment configuration as code: a [Neovim](https://neovi
 - **Git** — `vim.pack` clones plugins into `stdpath("data")` on first start.
 - **Build tools** — recommended: a C compiler and `cmake` (telescope-fzf-native), `cargo` (blink.cmp's fuzzy matcher), `node` and `npm` (most Mason packages), the `tree-sitter` CLI (parser compilation; on Windows that means MSVC's `cl.exe` in `PATH`), `python3`, and `gzip` or `7z` (Mason packages). `rg` and `fd` keep telescope's grep and file pickers fast; `tokei` enables `:VellumTokei`, `dsh-tui` backs the `<leader>sd` session, and `lazygit` backs `<leader>gg`. `:checkhealth vellum` reports what is missing, and `:checkhealth config` checks the personal IME tooling.
 - Optional: a Nerd Font (`JetBrainsMono Nerd Font Mono` is the configured GUI font), [Neovide](https://neovide.dev), and `pwsh` — on Windows Neovim uses it as `shell`.
-- Optional: **VS Code** with the [vscode-neovim](https://marketplace.visualstudio.com/items?itemName=asvetliakov.vscode-neovim) extension — the same configuration detects it and trims itself down, see [VS Code (vscode-neovim)](#vs-code-vscode-neovim).
+- Optional: **VS Code** with the [vscode-neovim](https://marketplace.visualstudio.com/items?itemName=asvetliakov.vscode-neovim) extension — the same configuration routes to Vellum's VS Code profile, see [VS Code (vscode-neovim)](#vs-code-vscode-neovim).
 - Optional: **PowerShell 7** on Windows — `scripts/setup.ps1` links the profile in `.config/powershell/` into the per-user configuration directory that `pwsh` reads.
 - Optional: an agent CLI that reads skills from `~/.agents/skills` or `~/.claude/skills` — the setup scripts link `.agents/skills` into both.
 - Optional: **Obsidian** — the notes integration loads only when its vault directory exists (`$OBSIDIAN_VAULT`, defaulting to `~/Projects/MyLib`), so the `<leader>o*` mappings stay inactive without it.
@@ -27,14 +27,14 @@ The [key-mapping reference](docs/keymaps.md) lists the Vellum-owned mappings and
 
 Install the [vscode-neovim](https://marketplace.visualstudio.com/items?itemName=asvetliakov.vscode-neovim) extension and leave its options untouched — with `vscode-neovim.neovimClean`, `vscode-neovim.NVIM_APPNAME` and `vscode-neovim.neovimInitVimPaths.*` at their defaults it reads this same configuration, and Neovim detects the editor through `vim.g.vscode`.
 
-In that environment the configuration trims itself down, because VS Code already provides the corresponding features:
+The configuration branches once at the entrypoint. Inside VS Code `init.lua` calls `require("vellum.vscode").setup()` with the personal LuaSnip section; outside it calls the full `require("vellum").setup()` with the balanced preset, language extras, LSP override, personal sections, keymaps and hooks.
 
-- Vellum's plugin loader only loads the sections marked `vscode = true` — currently `grug-far`, `hop`, `surround` and `autopairs` — so the personal Obsidian, LuaSnip and code-runner sections stay off; set the flag on another Vellum section to use it inside VS Code too;
-- the LSP and completion stack (`mason`, `none-ls`, `blink.cmp`, `lspsaga`, `nvim-lspconfig`) stays off, and no Neovim LSP client is started;
-- no rendering plugin fights the VS Code UI (`lualine`, `indent-blankline`, `nvim-tree`, `gitsigns` and friends are all off);
-- the clipboard goes through the VS Code API, and the login-shell environment import is skipped.
+- The profile enables Vellum's `vscode` preset — `grug-far`, `hop`, `surround` and `autopairs` — plus LuaSnip. The personal Obsidian and code-runner sections and the `<leader>sd` terminal stay Neovim-only.
+- It loads no LSP or completion stack, language extras, treesitter parsers, standalone UI, shell environment import, clipboard option or theme; VS Code owns those features.
+- It installs the extension clipboard and notifications, and maps the keys the disabled plugins would have owned — formatting, rename, code actions, definitions, hover, references, diagnostics, quick open, find in files, the theme picker, the sidebar and terminal toggles, the SCM view, git hunks and folding — to the equivalent VS Code commands.
+- `jj` leaves insert mode through `vscode-neovim.compositeKeys` in `.config/vscode/settings.json`, which maps it to `vscode-neovim.escape`; better-escape is not loaded there.
 
-Vellum's `core/vscode` module rebinds the keys those disabled plugins would have owned to the equivalent VS Code commands, so the muscle memory carries over: formatting, rename, code actions, definition/hover/references, the diagnostics panel, quick open, find in files, the theme picker, the sidebar and terminal toggles, the SCM view, git-hunk navigation and staging, and folding all stay on the keys you already know.
+The only VS Code-specific branch is in `init.lua`; the rest of the files are shared.
 
 ## Documentation
 

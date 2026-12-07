@@ -18,13 +18,7 @@ return {
             from_vscode.lazy_load({ paths = { json_path } })
         end
 
-        vim.api.nvim_create_autocmd("User", {
-            pattern = "VellumAfter blink-cmp",
-            once = true,
-            callback = function()
-                from_vscode.lazy_load()
-            end,
-        })
+        from_vscode.lazy_load()
 
         local from_lua = require("luasnip.loaders.from_lua")
         local lua_path = vim.fs.joinpath(config_root, "lua/snippets")
