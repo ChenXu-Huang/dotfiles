@@ -38,7 +38,7 @@ The table covers the common, user-facing mappings; `:help vellum` documents Vell
 | `<leader>gg` | Lazygit in a floating terminal |
 | `<leader>hp` | Hop to word |
 | `<leader>ug` | Project-wide find and replace (grug-far) |
-| `<leader>ul` / `<leader>uu` | Plugin list / undotree |
+| `<leader>ul` | Plugin list |
 | `<leader>uc` / `<leader>ut` | View configuration / todo list |
 | `<leader>qn` / `<leader>qp` / `<leader>qo` / `<leader>qc` | Quickfix next / prev / open / close |
 | `<C-z>` | Undo, in normal, visual and insert mode |

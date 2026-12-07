@@ -5,7 +5,7 @@ Personal development-environment configuration as code: a [Neovim](https://neovi
 ## Requirements
 
 - **Neovim 0.12 or newer** — the configuration is built on [vellum.nvim](https://github.com/vellum-nvim/vellum.nvim), which uses `vim.pack`, relies on `vim.lsp.config` auto-discovery and uses the `main` branch of nvim-treesitter; the setup scripts warn when the version is older.
-- **vellum.nvim** — the configuration is a thin consumer of Vellum. `init.lua` uses a local checkout when one exists at the path in `VELLUM_SOURCE` or at `~/Projects/vellum.nvim`, and otherwise installs it with `vim.pack` on the first start, following the `0.1` release range. The [installation guide](docs/installation.md#vellum-source) covers both sources.
+- **vellum.nvim** — the configuration is a thin consumer of Vellum. `init.lua` uses a local checkout when one exists at the path in `VELLUM_SOURCE` or at `~/Projects/vellum.nvim`, and otherwise installs it with `vim.pack` on the first start, following the `0.2` release range. The [installation guide](docs/installation.md#vellum-source) covers both sources.
 - **Git** — `vim.pack` clones plugins into `stdpath("data")` on first start.
 - **Build tools** — recommended: a C compiler and `cmake` (telescope-fzf-native), `cargo` (blink.cmp's fuzzy matcher), `node` and `npm` (most Mason packages), the `tree-sitter` CLI (parser compilation; on Windows that means MSVC's `cl.exe` in `PATH`), `python3`, and `gzip` or `7z` (Mason packages). `rg` and `fd` keep telescope's grep and file pickers fast; `tokei` enables `:VellumTokei`, `dsh-tui` backs the `<leader>sd` session, and `lazygit` backs `<leader>gg`. `:checkhealth vellum` reports what is missing, and `:checkhealth config` checks the personal IME tooling.
 - Optional: a Nerd Font (`JetBrainsMono Nerd Font Mono` is the configured GUI font), [Neovide](https://neovide.dev), and `pwsh` — on Windows Neovim uses it as `shell`.
@@ -31,6 +31,7 @@ The configuration branches once at the entrypoint. Inside VS Code `init.lua` cal
 
 - The profile enables Vellum's `vscode` preset — `grug-far`, `hop`, `surround` and `autopairs` — plus LuaSnip. The personal Obsidian and code-runner sections and the `<leader>sd` terminal stay Neovim-only.
 - It loads no LSP or completion stack, language extras, treesitter parsers, standalone UI, shell environment import, clipboard option or theme; VS Code owns those features.
+- It registers only the read-only observability commands (`:VellumInfo`, `:VellumConfig`, `:VellumLsp`, `:VellumExtras`, `:VellumAbout`, `:VellumHealth`); the terminal, updater, profile, check, clean, build, and misc commands are not available in VS Code.
 - It installs the extension clipboard and notifications, and maps the keys the disabled plugins would have owned — formatting, rename, code actions, definitions, hover, references, diagnostics, quick open, find in files, the theme picker, the sidebar and terminal toggles, the SCM view, git hunks and folding — to the equivalent VS Code commands.
 - `jj` leaves insert mode through `vscode-neovim.compositeKeys` in `.config/vscode/settings.json`, which maps it to `vscode-neovim.escape`; better-escape is not loaded there.
 

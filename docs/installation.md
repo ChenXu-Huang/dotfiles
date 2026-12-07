@@ -22,7 +22,7 @@ cd dotfiles
 
 1. `VELLUM_SOURCE`, when it names a directory; a set value that is not a directory stops startup with an error that names it.
 2. `~/Projects/vellum.nvim`, when it is a directory.
-3. `vim.pack`, which installs [vellum.nvim](https://github.com/vellum-nvim/vellum.nvim) from GitHub on the first start, following the `0.1` release range — the same bootstrap vellum-starter uses.
+3. `vim.pack`, which installs [vellum.nvim](https://github.com/vellum-nvim/vellum.nvim) from GitHub on the first start, following the `0.2` release range — the same bootstrap vellum-starter uses.
 
 A local checkout is prepended to the runtime path. Clone it once per machine to use `~/Projects/vellum.nvim`:
 

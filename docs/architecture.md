@@ -57,10 +57,10 @@ This repository manages personal development-environment configuration as code. 
 
 ### Startup Flow
 
-1. `init.lua` prepends its own directory (the configuration root) to the runtime path, then resolves `vellum.nvim`: `VELLUM_SOURCE` when it names a directory, otherwise `~/Projects/vellum.nvim` when that directory exists. A path that resolves is prepended to the runtime path, and a `VELLUM_SOURCE` that is set but is not a directory stops startup with an error that names it. When neither source exists, `init.lua` installs Vellum with `vim.pack.add()` from its GitHub repository on the `0.1` release range — the same bootstrap as vellum-starter — so a fresh machine needs no clone.
+1. `init.lua` prepends its own directory (the configuration root) to the runtime path, then resolves `vellum.nvim`: `VELLUM_SOURCE` when it names a directory, otherwise `~/Projects/vellum.nvim` when that directory exists. A path that resolves is prepended to the runtime path, and a `VELLUM_SOURCE` that is set but is not a directory stops startup with an error that names it. When neither source exists, `init.lua` installs Vellum with `vim.pack.add()` from its GitHub repository on the `0.2` release range — the same bootstrap as vellum-starter — so a fresh machine needs no clone.
 2. When `vim.g.vscode` is set, `init.lua` loads only the personal LuaSnip section and calls `require("vellum.vscode").setup()`; otherwise it loads `lua/config/extra.lua`, the `lua/plugins/init.lua` aggregator and `lua/config/hooks.lua` and calls `require("vellum").setup()` with `preset = "balanced"`, `startup_dir = "~/Projects"`, the extras, the personal `keymaps`, `groups`, plugin `sections` and `plugin_overrides`, and the `lsp` override.
 3. The Neovim route merges the extras and options, builds the plugin table (default sections, extras, personal sections and overrides), runs the `before_core` hook (`config.neovide`), loads the full core — login-shell environment, editor and UI options, `:Vellum*` commands, terminal and the small editor behaviors — then applies the personal keymaps and filetype callbacks and hands the merged plugin table to the `vim.pack` loader.
-4. The VS Code route selects the `vscode` preset, loads only common options, commands, FileType defaults and keymaps, installs the extension clipboard and notifications, merges the LuaSnip section, and registers the same `vim.pack` loader; it does not load LSP, extras, parsers, the standalone UI, shell environment, clipboard option, auto-chdir or theme.
+4. The VS Code route selects the `vscode` preset, loads only common options, the read-only observability commands, FileType defaults and keymaps, installs the extension clipboard and notifications, merges the LuaSnip section, and registers the same `vim.pack` loader without the lifecycle commands; it does not load LSP, extras, parsers, the standalone UI, shell environment, clipboard option, auto-chdir or theme.
 5. On the Neovim route the `after_setup` hook (`config.ime`) installs the automatic IME switching for the session.
 
 Because Vellum owns the editor core, a personal editor behavior goes into `lua/config/` and is wired through `keymaps`, `hooks` or `lsp` in `init.lua`; a new plugin becomes a section in `lua/plugins/` registered in `lua/plugins/init.lua`. Changes to the core, the default plugin set or the LSP wiring belong in the `vellum.nvim` repository.
@@ -68,6 +68,8 @@ Because Vellum owns the editor core, a personal editor behavior goes into `lua/c
 ### Plugin Management
 
 Plugins are installed and updated by `vim.pack` (Neovim 0.12+): sources land in `stdpath("data")/site/pack/core/opt`, and the lockfile is `nvim-pack-lock.json` next to `init.lua` and is git-ignored, so every machine pins its own plugin revisions. The loader, its lazy triggers and the default plugin table are `vellum.nvim`'s; this repository only contributes the personal sections and overrides.
+
+The Neovim profile registers these commands; the VS Code profile registers only the observability subset (`:VellumInfo`, `:VellumConfig`, `:VellumLsp`, `:VellumExtras`, `:VellumAbout` and `:VellumHealth`), so the lifecycle commands below are not available there.
 
 | Command | Action |
 | --- | --- |
@@ -79,7 +81,7 @@ Plugins are installed and updated by `vim.pack` (Neovim 0.12+): sources land in 
 
 A section is keyed by a logical name and starts with the GitHub repository; `:help vellum` documents the supported fields (`version`, `main`, `opts`, `config`, `dependencies`, `init`, `build`, `lazy`, `event`, `ft`, `cmd`, `keys` and `priority`). Personal sections live under `lua/plugins/` and are registered in `lua/plugins/init.lua`; a section with the same name as a Vellum default keeps the default fields and deep-merges `opts`, which is how the `blink-cmp` section gets the `luasnip` snippet preset while keeping the rest of its options.
 
-`plugin_overrides` runs after that merge for changes the section fields cannot express: `plugins/dashboard.lua` rewrites the start screen's "Edit user config" entry to open `lua/plugins/init.lua` instead. The loader registers every trigger before `vim.pack.add()` runs, keeps `desc` on lazy keymaps, and provides the `VeryLazy` and `Vellum*` user events the sections use.
+`plugin_overrides` runs after that merge for changes the section fields cannot express: `plugins/dashboard.lua` rewrites the start screen's "Edit user config" entry to open `lua/plugins/init.lua` instead. The loader installs lazy key and command proxies while `vim.pack.add()` registers the specs, creates the event and filetype triggers immediately afterwards, keeps `desc` on lazy keymaps, and provides the `VeryLazy` and `Vellum*` user events the sections use.
 
 `:VellumUpdate` leaves this dotfiles repository alone: a local `vellum.nvim` checkout is not managed by `vim.pack`, so update it with `git pull` and restart Neovim; a Vellum installed by the `vim.pack` fallback is updated together with the managed plugins.
 
@@ -128,7 +130,7 @@ The same configuration runs unchanged inside the vscode-neovim extension, which 
 
 The configuration branches once under `vim.g.vscode` rather than deriving every behavior from the environment:
 
-- `init.lua` calls `require("vellum.vscode").setup()` with the personal LuaSnip section. The profile enables the `vscode` preset (`grug-far`, `hop`, `surround` and `autopairs`), supplies the VS Code keymaps, routes the clipboard through `vim.g.vscode_clipboard`, installs the extension notification function, and loads only a minimal core: common options, commands, FileType defaults and keymaps. It does not load LSP, extras, parsers, the standalone UI, shell environment, clipboard option, auto-chdir or theme.
+- `init.lua` calls `require("vellum.vscode").setup()` with the personal LuaSnip section. The profile enables the `vscode` preset (`grug-far`, `hop`, `surround` and `autopairs`), supplies the VS Code keymaps, routes the clipboard through `vim.g.vscode_clipboard`, installs the extension notification function, and loads only a minimal core: common options, the read-only observability commands (`:VellumInfo`, `:VellumConfig`, `:VellumLsp`, `:VellumExtras`, `:VellumAbout`, `:VellumHealth`), FileType defaults and keymaps. It does not register the terminal, misc or lifecycle commands (`:VellumTerm`, `:VellumUpdate`, `:VellumProfile`, `:VellumCheck`, `:VellumClean`, `:VellumBuild` and `:LspInfo`), and it does not load LSP, extras, parsers, the standalone UI, shell environment, clipboard option, auto-chdir or theme.
 - The personal Obsidian, code-runner and `<leader>sd` terminal sections stay on the Neovim route. LuaSnip is shared by both routes and loads its VS Code-format snippets immediately.
 - `jj` is handled by `vscode-neovim.compositeKeys` in `.config/vscode/settings.json`, which maps it to `vscode-neovim.escape`; better-escape is not loaded in VS Code.
 - The personal `lsp` override, language extras and `lua/config/keymaps.lua` are not read on the VS Code route.

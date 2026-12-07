@@ -20,7 +20,7 @@ else
     vim.pack.add({
         {
             src = "https://github.com/vellum-nvim/vellum.nvim",
-            version = vim.version.range("0.1"),
+            version = vim.version.range("0.2"),
         },
     })
 end
