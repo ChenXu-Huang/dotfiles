@@ -149,12 +149,12 @@ $Links = @(
     @{
         Source   = Join-Path $RootDir '.config/vscode/settings.json'
         Target   = Join-Path $env:APPDATA 'Code/User/settings.json'
-        LinkType = @('HardLink', 'SymbolicLink')
+        LinkType = @('SymbolicLink')
     }
     @{
         Source   = Join-Path $RootDir '.config/vscode/keybindings.json'
         Target   = Join-Path $env:APPDATA 'Code/User/keybindings.json'
-        LinkType = @('HardLink', 'SymbolicLink')
+        LinkType = @('SymbolicLink')
     }
     @{
         Source   = Join-Path $RootDir '.config/pandoc'

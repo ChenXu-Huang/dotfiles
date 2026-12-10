@@ -32,6 +32,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `.config/nvim`: `:VellumUpdate` no longer pulls this dotfiles repository; it updates Vellum (when installed by `vim.pack`), the managed plugins and, on request, Mason packages and treesitter parsers, while the local Vellum checkout is updated with `git pull`.
 - `docs/architecture.md` and `README.md`: the VS Code profile is documented with its observability-only command set. `:VellumUpdate`, `:VellumProfile`, `:VellumCheck`, `:VellumClean`, `:VellumBuild`, `:VellumTerm`, `:VellumTokei`, `:VellumView`, `:VellumYank`, `:VellumRepeat` and `:LspInfo` are not registered in that profile; the Neovim profile still registers all of them.
 - `.config/nvim/lua/plugins/obsidian.lua`: the notes section turns off obsidian.nvim's own UI (`ui = { enable = false }`), because Vellum ships render-markdown and the two renderers would otherwise compete for the same Markdown buffer.
+- `scripts/setup.ps1`: the VS Code `settings.json` and `keybindings.json` are linked as symbolic links only. A hard link shares the inode with the tracked file, so a `git` checkout or an editor that replaces the file leaves the copy in `%APPDATA%\Code\User` stale; the symbolic link resolves to the repository file instead, at the cost of Developer Mode. The PowerShell 7 profile keeps the hard-link-first chain.
 
 ### Removed
 
