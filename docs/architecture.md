@@ -174,6 +174,10 @@ Local document parsing for the agent CLIs: MinerU 4.x turns PDFs, images and Off
 
 Read-only review of an agent skill or skill package: it inventories the source, checks the frontmatter, trigger scope and progressive disclosure, tests the rules against the body's own tables and workflow transitions, audits bundled scripts and external resources for credentials, destructive operations and unpinned downloads, and maps the ownership handoffs to the skills a skill references. Findings carry `path:line` evidence and a P1–P3 priority, and the skill stops at the report instead of editing the audited source.
 
+### `skill-creator`
+
+The packaged guide for authoring an agent skill: it covers the `SKILL.md` anatomy, the context budget and progressive disclosure, and the choice between scripts, references and assets, then walks through the initialize-edit-validate-package loop. `scripts/init_skill.py` scaffolds a skill directory, `scripts/quick_validate.py` checks the frontmatter, and `scripts/package_skill.py` validates a skill and writes the `.skill` archive; `references/workflows.md` and `references/output-patterns.md` hold the reusable patterns, and the Apache-2.0 license text travels with the package.
+
 ## PowerShell Profile
 
 `.config/powershell/` holds the Windows PowerShell 7 configuration, which `scripts/setup.ps1` links into `Documents\PowerShell`:
