@@ -31,7 +31,6 @@ This repository manages personal development-environment configuration as code. 
 │           │   ├── init.lua        Aggregates the sections and overrides below
 │           │   ├── blink.lua       blink-cmp override (LuaSnip snippet preset)
 │           │   ├── code_runner.lua code-runner section
-│           │   ├── dashboard.lua   Dashboard override (edit the plugin registry)
 │           │   ├── luasnip.lua     LuaSnip section and snippet loaders
 │           │   └── obsidian.lua    Obsidian vault detection, trigger and options
 │           └── snippets/       LuaSnip snippet modules, loaded by the from_lua loader
@@ -79,9 +78,9 @@ The Neovim profile registers these commands; the VS Code profile registers only 
 | `:VellumConfig` | Show the merged config, LSP table and plugin sections |
 | `:VellumCheck` | Load every registered plugin and report failures |
 
-A section is keyed by a logical name and starts with the GitHub repository; `:help vellum` documents the supported fields (`version`, `main`, `opts`, `config`, `dependencies`, `init`, `build`, `lazy`, `event`, `ft`, `cmd`, `keys` and `priority`). Personal sections live under `lua/plugins/` and are registered in `lua/plugins/init.lua`; a section with the same name as a Vellum default keeps the default fields and deep-merges `opts`, which is how the `blink-cmp` section gets the `luasnip` snippet preset while keeping the rest of its options.
+A section is keyed by a logical name and starts with the GitHub repository; `:help vellum` documents the supported fields (`version`, `main`, `opts`, `config`, `dependencies`, `init`, `build`, `lazy`, `event`, `ft`, `cmd`, `keys` and `priority`). Personal sections live under `lua/plugins/` and are registered in `lua/plugins/init.lua`; a section with the same name as a Vellum default keeps the default fields and deep-merges `opts`.
 
-`plugin_overrides` runs after that merge for changes the section fields cannot express: `plugins/dashboard.lua` rewrites the start screen's "Edit user config" entry to open `lua/plugins/init.lua` instead. The loader installs lazy key and command proxies while `vim.pack.add()` registers the specs, creates the event and filetype triggers immediately afterwards, keeps `desc` on lazy keymaps, and provides the `VeryLazy` and `Vellum*` user events the sections use.
+`plugin_overrides` runs after that merge for changes the section fields cannot express: `plugins/blink.lua` switches the `blink-cmp` snippet preset to `luasnip` while keeping the rest of its options. The loader installs lazy key and command proxies while `vim.pack.add()` registers the specs, creates the event and filetype triggers immediately afterwards, keeps `desc` on lazy keymaps, and provides the `VeryLazy` and `Vellum*` user events the sections use.
 
 `:VellumUpdate` leaves this dotfiles repository alone: a local `vellum.nvim` checkout is not managed by `vim.pack`, so update it with `git pull` and restart Neovim; a Vellum installed by the `vim.pack` fallback is updated together with the managed plugins.
 
@@ -100,7 +99,7 @@ Neovide opened from Finder/Dock (or any launcher that does not read `.zshrc`) in
 
 Vellum ships the default plugin set: editing (autopairs, better-escape, surround, indent-blankline, nvim-tree, telescope, hop, todo-comments, grug-far), LSP (mason, mason-lspconfig, nvim-lspconfig, none-ls, blink.cmp, lspsaga, trouble, fidget), language plugins (flutter-tools, rustaceanvim and typst-preview, each gated on its LSP entry), git (gitsigns, neogit), UI (lualine, dashboard, which-key, scrollview, colorful-winsep, transparent, colorizer, render-markdown) and syntax/folding (nvim-treesitter, nvim-ufo). Vellum's README is the canonical list. Eight colorscheme families come with it, and `<C-k><C-t>` previews and switches them.
 
-This repository adds three sections on top — `obsidian`, `luasnip` and `code-runner` — and overrides two Vellum sections: `blink-cmp` gets the `luasnip` snippet preset and `dashboard` opens the personal plugin registry instead of `init.lua`.
+This repository adds three sections on top — `obsidian`, `luasnip` and `code-runner` — and overrides one Vellum section: `blink-cmp` gets the `luasnip` snippet preset. The dashboard layout and its center entries stay Vellum-owned.
 
 bufferline is not part of Vellum's set because it stopped receiving releases in January 2025; telescope covers the same job and is actively maintained. `<leader>bi` opens the `buffers` picker (selection, preview and `<M-d>` deletion), `<leader>bh`/ `<leader>bl` cycle buffers, `<leader>bd` deletes the current buffer and `<leader>bo` closes the others.
 
