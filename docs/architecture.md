@@ -170,6 +170,10 @@ Sizes a repository's documentation to its complexity — four tiers from a singl
 
 Local document parsing for the agent CLIs: MinerU 4.x turns PDFs, images and Office documents into Markdown or JSON with reconstructed reading order, tables and formulas as LaTeX. The skill selects a parsing tier for the available hardware, writes temporary conversions under `temp/`, validates formula and table output before trusting it, and keeps documents local unless the user explicitly permits a remote run.
 
+### `skill-auditor`
+
+Read-only review of an agent skill or skill package: it inventories the source, checks the frontmatter, trigger scope and progressive disclosure, tests the rules against the body's own tables and workflow transitions, audits bundled scripts and external resources for credentials, destructive operations and unpinned downloads, and maps the ownership handoffs to the skills a skill references. Findings carry `path:line` evidence and a P1–P3 priority, and the skill stops at the report instead of editing the audited source.
+
 ## PowerShell Profile
 
 `.config/powershell/` holds the Windows PowerShell 7 configuration, which `scripts/setup.ps1` links into `Documents\PowerShell`:
