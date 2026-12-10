@@ -1,4 +1,7 @@
-local utils = require("vellum.core.utils")
+local uname = vim.uv.os_uname()
+local is_windows = uname.sysname == "Windows_NT"
+local is_wsl = uname.release:find("WSL") ~= nil
+local is_mac = uname.sysname == "Darwin"
 
 local M = {}
 
@@ -13,9 +16,9 @@ local function check(cmd, behavior)
 end
 
 function M.check()
-    vim.health.start("Vellum Personal")
+    vim.health.start("Personal")
 
-    if utils.is_windows or utils.is_wsl then
+    if is_windows or is_wsl then
         check(vim.fs.joinpath(vim.fn.stdpath("config"), "bin/im-select.exe"), function()
             vim.health.warn(
                 "im-select.exe enables automatic IME switching for Chinese. See https://github.com/daipeihust/im-select"
@@ -23,7 +26,7 @@ function M.check()
         end)
     end
 
-    if utils.is_mac then
+    if is_mac then
         check("macism", function()
             vim.health.warn("macism enables automatic IME switching for Chinese.")
         end)
