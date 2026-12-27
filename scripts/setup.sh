@@ -126,7 +126,7 @@ if ! command -v nvim >/dev/null 2>&1; then
             ;;
     esac
 else
-    # This configuration relies on Neovim 0.12+ (vim.pack and bundled treesitter).
+    # This configuration relies on Neovim 0.13+ (vim.pack and bundled treesitter).
     NVIM_VERSION=$(nvim --version 2>/dev/null | sed -n '1s/^NVIM v\([0-9][0-9]*\.[0-9][0-9]*\).*/\1/p')
     case "$NVIM_VERSION" in
         0.*)
@@ -134,8 +134,8 @@ else
             case "$minor" in
                 ''|*[!0-9]*) : ;;  # unparsable, skip the check
                 *)
-                    if [ "$minor" -lt 12 ]; then
-                        warn "Neovim $NVIM_VERSION detected; this configuration requires Neovim 0.12 or newer."
+                    if [ "$minor" -lt 13 ]; then
+                        warn "Neovim $NVIM_VERSION detected; this configuration requires Neovim 0.13 or newer."
                     fi
                     ;;
             esac

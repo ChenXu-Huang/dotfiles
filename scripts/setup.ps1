@@ -116,11 +116,11 @@ if (-not $Nvim) {
         Write-Hint 'Install it with: winget install Neovim.Neovim'
     }
 } else {
-    # This configuration relies on Neovim 0.12+ (vim.pack and bundled treesitter).
+    # This configuration relies on Neovim 0.13+ (vim.pack and bundled treesitter).
     $VersionLine = & nvim --version | Select-Object -First 1
     if ($VersionLine -match 'NVIM v(\d+)\.(\d+)') {
-        if ([int]$Matches[1] -eq 0 -and [int]$Matches[2] -lt 12) {
-            Write-Warning "Neovim $($Matches[0]) detected; this configuration requires Neovim 0.12 or newer."
+        if ([int]$Matches[1] -eq 0 -and [int]$Matches[2] -lt 13) {
+            Write-Warning "Neovim $($Matches[0]) detected; this configuration requires Neovim 0.13 or newer."
         }
     }
 }

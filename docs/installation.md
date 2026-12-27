@@ -22,7 +22,7 @@ cd dotfiles
 
 1. `VELLUM_SOURCE`, when it names a directory; a set value that is not a directory stops startup with an error that names it.
 2. `~/Projects/vellum.nvim`, when it is a directory.
-3. `vim.pack`, which installs [vellum.nvim](https://github.com/vellum-nvim/vellum.nvim) from GitHub on the first start, following the `0.2` release range — the same bootstrap vellum-starter uses.
+3. `vim.pack`, which installs [vellum.nvim](https://github.com/vellum-nvim/vellum.nvim) from GitHub on the first start, following the `0.3` release range — the same bootstrap vellum-starter uses.
 
 A local checkout is prepended to the runtime path. Clone it once per machine to use `~/Projects/vellum.nvim`:
 
@@ -55,7 +55,7 @@ Each script links the repository's sources into that platform's locations:
 
 Both scripts also:
 
-- warn when Neovim is missing or older than 0.12;
+- warn when Neovim is missing or older than 0.13;
 - link `.agents/skills` into both the agent and the Claude Code skills directories, creating a missing target directory;
 - leave an existing target alone: they skip when it already points at this repository, and report an error instead of touching anything else;
 - on Windows, resolve `Documents\PowerShell` through `[Environment]::GetFolderPath('MyDocuments')`, so a Documents folder redirected to OneDrive works (Windows PowerShell 5.1 reads `Documents\WindowsPowerShell` and is left alone).
