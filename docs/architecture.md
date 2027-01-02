@@ -176,6 +176,10 @@ Conventions for Obsidian vault notes and Markdown compiled to PDF through `.conf
 
 Local document parsing for the agent CLIs: MinerU 4.x turns PDFs, images and Office documents into Markdown or JSON with reconstructed reading order, tables and formulas as LaTeX. The skill selects a parsing tier for the available hardware, writes temporary conversions to the workspace's designated temporary folder, validates formula and table output before trusting it, and keeps documents local unless the user explicitly permits a remote run. Its `scripts/mineru_pipeline.py` (standard library only) checks the CLIs, runs `mineru-kit parse` and refuses to overwrite an existing output unless `--force` is passed, and validates the Markdown for empty output and missing images while reporting heading, math, table and image counts as text or JSON.
 
+### `paper-reading`
+
+Writes a deep-dive companion reading note for a research paper in an Obsidian vault: it reconstructs the question, argument, derivations, worked examples, operational consequences, assumptions, boundaries and errata rather than summarizing the paper section by section. It grounds itself in a source-language transcription (produced with `pdf-to-md`), follows `references/note-template.md` and `references/verification.md` for the note structure and reproducible checks, and separates the paper's claims from the note-taker's inferences.
+
 ### `pdf-to-md`
 
 Converts a local PDF, scanned document or supplementary material into a durable source-language Markdown transcription note in an Obsidian vault. It follows the vault's metadata and placement conventions, loads the `mineru` skill for parsing and the `code-style` and `eisvogel` skills for Markdown, records authors and their printed emails from the source, follows `references/transcription-template.md`, verifies formulas, tables, figures and page coverage against the source, and hands analysis off to `paper-reading` without mixing commentary into the transcription.
