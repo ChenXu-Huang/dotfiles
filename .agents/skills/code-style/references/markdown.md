@@ -2,7 +2,7 @@
 
 ## Applies to
 
-`.md` and `.markdown` documents, including `SKILL.md` and the files under `docs/`. `.mdx` is not covered.
+`.md` and `.markdown` documents, including `SKILL.md` and the files under `docs/`. `.mdx` is not covered. In an Obsidian vault (a directory containing `.obsidian/`), when the Markdown being edited has eisvogel front-matter entries (`titlepage`, `toc`, `toc-depth`, `toc-title`, `abstract`, `resource_root`), or when a document is compiled with the repository's Pandoc `md2pdf` defaults/eisvogel template, load the `eisvogel` skill for template and pipeline conventions; this file keeps the language-level Markdown rules.
 
 ## Source of truth
 
@@ -14,6 +14,7 @@
 - Write each list item as one source line. Nested items each get their own line.
 - Keep one blank line between block-level elements.
 - Fenced code blocks, tables, YAML front matter, and HTML comments keep their own line structure; never reflow them.
+- Write inline math with `$...$` and display math with `$$...$$`; never use the `\(...\)` or `\[...\]` delimiters.
 - `.editorconfig` disables `max_line_length` for Markdown, so prose and list items are never wrapped to a column; do not re-enable a line-length limit in a Markdown formatter.
 - UTF-8, LF line endings, one final newline, no trailing whitespace.
 

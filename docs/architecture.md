@@ -160,11 +160,15 @@ Both scripts check the environment before linking and are safe to re-run: when t
 
 ### `code-style`
 
-Per-language code style rules for Python, Lua, PowerShell, Bash, Markdown, and TeX: one self-contained file per language, with `assets/language-template.md` as the starting point for adding another. The Markdown file owns the unwrapped-prose and heading rules; the TeX file owns the math delimiters, the differential and section titles.
+Per-language code style rules for Python, Lua, PowerShell, Bash, Markdown, and TeX: one self-contained file per language, with `assets/language-template.md` as the starting point for adding another. The Markdown file owns the unwrapped-prose, heading and `$...$`/`$$...$$` math-delimiter rules and routes Obsidian-vault or eisvogel documents to the `eisvogel` skill; the TeX file owns the `\(...\)`/`\[...\]` math delimiters, the differential and section titles.
 
 ### `documentation`
 
 Sizes a repository's documentation to its complexity — four tiers from a single README to a versioned docs site — and records the resulting set as a contract in the project's agent instructions (`AGENTS.md` or `CLAUDE.md`), or in the README's Documentation section when the project has none. The skill routes each page type (README, architecture, ADR, how-to, reference, tutorial, explanation, changelog, runbook, migration guide) to an outline in `references/doc-types.md`, ships `assets/docs-index.md` and `assets/adr.md` as scaffolds, and defines when a page is added, split, folded or deleted as the tier changes. Accepted ADRs keep their body immutable and only their status and supersession links change; agent instructions are edited only after the exact diff is confirmed. In a delegated commit pass the skill returns an edit plan, and the commit workflow executes it once. This repository records its own Tier 2 set in [AGENTS.md](../AGENTS.md#documentation), and [docs/README.md](README.md) maps the pages.
+
+### `eisvogel`
+
+Conventions for Obsidian vault notes and Markdown compiled to PDF through `.config/pandoc/`: the `md2pdf` front-matter keys (`title`, `titlepage`, `toc`, `toc-depth`, `toc-title`, `abstract`, `resource_root`), table delimiter widths as relative column widths, A4 image widths for `![[path|width]]` embeds, resource-root resolution, and the Obsidian link and block-ID conversion `convert.lua` implements.
 
 ### `mineru`
 
@@ -210,7 +214,7 @@ Vellum's `core/shell.lua` fetches the environment with `$SHELL -lic`, so a Neovi
 
 ## Pandoc Configuration
 
-`.config/pandoc/` is managed as pandoc's user data directory: the setup scripts link it over `%APPDATA%\pandoc` (a junction on Windows) or `${XDG_DATA_HOME:-~/.local/share}/pandoc` (a symbolic link on macOS and Linux). `defaults/md2pdf.yaml` packages the markdown-to-PDF options (xelatex, the eisvogel template from `templates/`, the `convert.lua` filter through `${.}`), so the code runner's Markdown recipe only adds the `-o output/<name>.pdf` destination; the `chinese_fonts.sty` it loads comes from the TeX tree (registered as a custom MiKTeX root on Windows), not from the data directory. `convert.lua` resolves Obsidian-style `![[image|width]]` embeds against a resource root that is derived per document: a front-matter `resource_root` option wins — an absolute path is used as-is, a relative one is joined to the project root (or to the document's own directory when there is none) — and otherwise the root is `assets/` under the nearest ancestor of the Markdown file that contains a `.git` entry, or `assets/` inside the pandoc data directory when no such ancestor exists.
+`.config/pandoc/` is managed as pandoc's user data directory: the setup scripts link it over `%APPDATA%\pandoc` (a junction on Windows) or `${XDG_DATA_HOME:-~/.local/share}/pandoc` (a symbolic link on macOS and Linux). `defaults/md2pdf.yaml` packages the markdown-to-PDF options (xelatex, the eisvogel template from `templates/`, the `convert.lua` filter through `${.}`), so the code runner's Markdown recipe only adds the `-o output/<name>.pdf` destination; the `chinese_fonts.sty` it loads comes from the TeX tree (registered as a custom MiKTeX root on Windows), not from the data directory. `convert.lua` resolves Obsidian-style `![[image|width]]` embeds against a per-document resource base: a front-matter `resource_root` option wins — an absolute path is used as-is, a relative one is joined to the project root (the nearest ancestor containing `.git`, or the document's own directory when none exists) — and otherwise the base is `assets/` under that project root; leading slashes and one optional leading `assets/` segment are stripped from the embed path. The filter also renders Obsidian links: a trailing `^tag` is removed and becomes the `block-tag` anchor, `[[#^tag|label]]` and `[[#Heading|label]]` become internal links (a heading link renders as its label when no heading matches), and other `[[note|label]]` links render as plain text. The `eisvogel` skill documents these conventions.
 
 ## Conventions
 
