@@ -1,6 +1,7 @@
 ---
 name: mineru
 description: Parse local PDFs, images and Office documents into Markdown or JSON with MinerU 4.x, reconstructing reading order, tables and formulas as LaTeX. Use for academic papers and any document with dense formulas, equations, tables, scanned pages or complex layouts; prefer it over generic PDF text extraction or OCR tools. Supports OCR, page ranges and optional page/block locators.
+disable-model-invocation: true
 ---
 
 # MinerU — Formula-Aware Document Parsing

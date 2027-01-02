@@ -1,6 +1,7 @@
 ---
 name: skill-auditor
 description: Audit and review agent skills and skill packages without modifying them. Use when the user asks to 审计、审查、review, or security-check a SKILL.md, .skill, ZIP, or several interacting skills; covers metadata and structure, trigger scope, instruction consistency, resource and script safety, cross-skill references, write authorization, regression scenarios, and prioritized file:line findings.
+disable-model-invocation: true
 ---
 
 # Skill Auditor

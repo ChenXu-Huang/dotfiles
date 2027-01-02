@@ -158,6 +158,8 @@ Both scripts check the environment before linking and are safe to re-run: when t
 
 `scripts/setup.sh` creates symbolic links, `scripts/setup.ps1` junctions; both create the parent directory when it does not exist yet. A pre-existing `~/.claude/skills` that only points at `~/.agents/skills` is treated as foreign and needs one `--force` run to become a direct link.
 
+`mineru`, `skill-auditor` and `skill-creator` set `disable-model-invocation: true` in their frontmatter, so the model does not invoke them on its own; they run only when explicitly requested.
+
 ### `code-style`
 
 Per-language code style rules for Python, Lua, PowerShell, Bash, Markdown, and TeX: one self-contained file per language, with `assets/language-template.md` as the starting point for adding another. The Markdown file owns the unwrapped-prose, heading and `$...$`/`$$...$$` math-delimiter rules and routes Obsidian-vault or eisvogel documents to the `eisvogel` skill; the TeX file owns the `\(...\)`/`\[...\]` math delimiters, the differential and section titles.
