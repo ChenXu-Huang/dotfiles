@@ -57,6 +57,22 @@ $env:MINERU_MODEL_SOURCE = "modelscope"
 
 The default `auto` tries Hugging Face first and falls back to ModelScope.
 
+## Pipeline script
+
+Use the bundled `scripts/mineru_pipeline.py` script, resolved against this skill's base directory, to run and validate a conversion. It is standard-library only, never uses the network or `--remote`, checks the CLI before running, invokes `mineru-kit parse`, and validates the result:
+
+```powershell
+python scripts/mineru_pipeline.py check
+python scripts/mineru_pipeline.py parse "paper.pdf" --output "<output>.md" --tier standard
+python scripts/mineru_pipeline.py parse "paper.pdf" --output "<output>.md" --tier standard --pages 1-3
+python scripts/mineru_pipeline.py validate "<output>.md"
+```
+
+- `--output` is required and should follow the workspace's agent instructions (temporary folder for reading, durable path for export); the script creates parent directories and refuses to overwrite an existing file unless `--force` is passed.
+- `--tier` defaults to `standard`; `--pages` marks the result as partial; `--ocr-mode` and `--format` take the same values as `mineru-kit parse`.
+- The script reports character, heading, display-math, table, and image counts, fails on empty output or missing Markdown image files, and prints JSON with `--json`.
+- The script does not silently change tiers; if a tier fails or produces poor pages, choose the fallback explicitly and rerun.
+
 ## Hardware and tier selection
 
 MinerU has four parsing tiers. Pick the lowest tier that gives acceptable results; a higher tier costs more time and memory.
@@ -83,27 +99,29 @@ Example: a laptop with a 6 GB RTX 3060, 32 GB RAM and a 20-thread CPU should ins
 
 1. **Check the input** exists and has a supported extension. Quote paths that contain spaces.
 
-2. **Trial a few pages first** when the PDF is large or the hardware is unknown. This catches OOM and tier problems before a long run:
+2. **Trial a few pages first** when the PDF is large or the hardware is unknown. This catches OOM and tier problems before a long run. Choose the output path according to the workspace's agent instructions; the script creates missing parent directories:
 
    ```powershell
-   mineru-kit parse "paper.pdf" -o temp\paper-p1-3.md --tier standard --pages 1-3
+   python scripts/mineru_pipeline.py parse "paper.pdf" `
+     --output "<temporary-output>.md" --tier standard --pages 1-3
    ```
 
 3. **Convert the full document** once the sample looks right:
 
    ```powershell
-   mineru-kit parse "paper.pdf" -o temp\paper.md --tier standard
+   python scripts/mineru_pipeline.py parse "paper.pdf" `
+     --output "<output>.md" --tier standard
    ```
 
-   `mineru-kit parse` converts all pages by default, `--pages all` is an explicit equivalent, and `-o` is required. The document-library `mineru parse` prints to stdout when `-o` is omitted.
+   The script wraps `mineru-kit parse`, which converts all pages by default (`--pages all` is an explicit equivalent), and refuses to overwrite an existing output unless `--force` is passed. The document-library `mineru parse` prints to stdout when `-o` is omitted.
 
-4. **Read the output** with the file tools in chunks (offset/limit), not all at once. Formulas appear as LaTeX; tables as Markdown tables; images are extracted into the output directory and referenced by relative path.
+4. **Read the output** with the file tools in chunks (offset/limit), not all at once. Formulas appear as LaTeX; tables as Markdown tables; images are extracted next to the output or embedded as data URIs and referenced from the Markdown.
 
-5. **Validate before trusting** the conversion. See the section below.
+5. **Validate before trusting** the conversion: the script runs structural checks, and you still spot-check the content against the source. See the section below.
 
 ### Temporary and durable output
 
-- A conversion made only to read the content is a temporary file: write it under the workspace's designated temp folder (`.\temp` in this repository; create it if missing), not next to the source document.
+- A conversion made only to read the content is a temporary file: write it under the workspace's designated temporary folder as defined by its agent instructions (create it if missing), not next to the source document.
 - When the user wants a durable Markdown export, write to the path the user asked for and keep the generated image folder next to it.
 
 ### Long documents and citations
@@ -113,7 +131,7 @@ Example: a laptop with a 6 GB RTX 3060, 32 GB RAM and a 20-thread CPU should ins
 ```powershell
 mineru parse "paper.pdf" --pages 1-10 --json
 mineru read "doc:ab12cd3/tier:standard/page:11" --json
-mineru read "doc:ab12cd3/tier:standard/page:4/block:7" --format image --output temp\page4-block7.png
+mineru read "doc:ab12cd3/tier:standard/page:4/block:7" --format image --output "<temporary-output>.png"
 ```
 
 `mineru parse` defaults to the first 10 PDF pages and prints a continuation command when output is truncated. Follow the returned `next_request` or `<!-- Next: ... -->` command instead of guessing the next page. The document library runs a local background service; start it with `mineru server start` if a command reports `server_not_running`. On a slow machine or a first run that downloads models, pass `--wait 600` to avoid the default 60-second client timeout; a wait timeout is not a parse failure.
@@ -124,7 +142,7 @@ Both CLIs accept `--pages "1-5,8,r3-r1"`: page numbers start at 1, ranges includ
 
 ## Validation
 
-- Confirm the command exited successfully and the output file exists and is not empty.
+- Confirm the pipeline script or direct CLI command exited successfully and the output file exists and is not empty; inspect the script's report and treat structural warnings as actionable.
 - Check coverage: a page limit means only part of the document was converted. Do not claim a document-wide result from a three-page sample.
 - Spot-check formulas, tables, headings and numbers against the source. For a formula-heavy paper, compare one or two dense equations with the PDF before quoting them.
 - Treat empty, garbled or suspiciously short output as a failed conversion, not as evidence that the source is empty.

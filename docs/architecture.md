@@ -174,7 +174,7 @@ Conventions for Obsidian vault notes and Markdown compiled to PDF through `.conf
 
 ### `mineru`
 
-Local document parsing for the agent CLIs: MinerU 4.x turns PDFs, images and Office documents into Markdown or JSON with reconstructed reading order, tables and formulas as LaTeX. The skill selects a parsing tier for the available hardware, writes temporary conversions under `temp/`, validates formula and table output before trusting it, and keeps documents local unless the user explicitly permits a remote run.
+Local document parsing for the agent CLIs: MinerU 4.x turns PDFs, images and Office documents into Markdown or JSON with reconstructed reading order, tables and formulas as LaTeX. The skill selects a parsing tier for the available hardware, writes temporary conversions to the workspace's designated temporary folder, validates formula and table output before trusting it, and keeps documents local unless the user explicitly permits a remote run. Its `scripts/mineru_pipeline.py` (standard library only) checks the CLIs, runs `mineru-kit parse` and refuses to overwrite an existing output unless `--force` is passed, and validates the Markdown for empty output and missing images while reporting heading, math, table and image counts as text or JSON.
 
 ### `skill-auditor`
 
