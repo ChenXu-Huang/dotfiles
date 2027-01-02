@@ -176,6 +176,10 @@ Conventions for Obsidian vault notes and Markdown compiled to PDF through `.conf
 
 Local document parsing for the agent CLIs: MinerU 4.x turns PDFs, images and Office documents into Markdown or JSON with reconstructed reading order, tables and formulas as LaTeX. The skill selects a parsing tier for the available hardware, writes temporary conversions to the workspace's designated temporary folder, validates formula and table output before trusting it, and keeps documents local unless the user explicitly permits a remote run. Its `scripts/mineru_pipeline.py` (standard library only) checks the CLIs, runs `mineru-kit parse` and refuses to overwrite an existing output unless `--force` is passed, and validates the Markdown for empty output and missing images while reporting heading, math, table and image counts as text or JSON.
 
+### `pdf-to-md`
+
+Converts a local PDF, scanned document or supplementary material into a durable source-language Markdown transcription note in an Obsidian vault. It follows the vault's metadata and placement conventions, loads the `mineru` skill for parsing and the `code-style` and `eisvogel` skills for Markdown, records authors and their printed emails from the source, follows `references/transcription-template.md`, verifies formulas, tables, figures and page coverage against the source, and hands analysis off to `paper-reading` without mixing commentary into the transcription.
+
 ### `skill-auditor`
 
 Read-only review of an agent skill or skill package: it inventories the source, checks the frontmatter, trigger scope and progressive disclosure, tests the rules against the body's own tables and workflow transitions, audits bundled scripts and external resources for credentials, destructive operations and unpinned downloads, and maps the ownership handoffs to the skills a skill references. Findings carry `path:line` evidence and a P1–P3 priority, and the skill stops at the report instead of editing the audited source.
